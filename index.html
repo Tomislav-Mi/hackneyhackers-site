@@ -103,8 +103,7 @@
       <button type="button" data-slot="body" aria-pressed="false">tiger stripes</button>
     </div>
     <div class="toto-track">
-      <canvas id="toto" width="227" height="227" role="button" tabindex="0"
-        aria-label="Toto the dachshund, walking along the line. Press to give him a pat."></canvas>
+      <canvas id="toto" width="227" height="227" aria-hidden="true"></canvas>
     </div>
   </div>
 
@@ -227,7 +226,9 @@
   </footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"
+  integrity="sha384-Mncyq65cocMk/2G98tzEULBD50kVJasxQfZ2mc+PkN+ZjMkUULQ+bRfR0p8z1Yri"
+  crossorigin="anonymous"></script>
 <script>
   // Toto, the real one, from the companion file of Bigger Than You
   // (assets/home/toto.riv), doing what he does in the app. He walks the
@@ -246,7 +247,11 @@
     var hero = document.querySelector('.hero');
     var track = document.querySelector('.toto-track');
     var cv = document.getElementById('toto');
-    if (!hero || !track || !cv || !window.rive) return;
+    // No Toto to be had (the runtime or his file didn't load): the hero
+    // goes back to how it is without script, with no gap and no button.
+    function without() { document.documentElement.classList.remove('js'); }
+    if (!hero || !track || !cv) return;
+    if (!window.rive) { without(); return; }
     var still = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -291,17 +296,24 @@
       src: '/assets/home/toto.riv',
       canvas: cv,
       stateMachines: 'State Machine',
-      autoplay: true,
+      autoplay: false,
       autoBind: true,
       layout: new rive.Layout({ fit: rive.Fit.Contain }),
+      onLoadError: without,
       onLoad: function () {
         vm = r.viewModelInstance;
+        if (!vm) { without(); return; }
         fit();
         set('boolean', 'walking', !still);
         Object.keys(WEAR).forEach(function (slot) { wear(slot, !!wearing[slot]); });
+        cv.removeAttribute('aria-hidden');
+        cv.setAttribute('role', 'button');
+        cv.tabIndex = 0;
+        cv.setAttribute('aria-label', 'Toto the dachshund, walking along the line. Press to give him a pat.');
         cv.classList.add('ready');
         if (dress) dress.classList.add('ready');
-        if (still) setTimeout(function () { r.pause(); }, 1200);
+        // Standing still, he's drawn for a moment to settle into his stance.
+        if (still) { r.play(); pauseSoon(1200); }
         else start();
       }
     });
@@ -412,7 +424,13 @@
       if (vm) r.pause();
     }
 
-    var patEnd = null;
+    // Reduced motion: he plays only while something shows, then pauses.
+    // One timer, so a later pat or outfit isn't cut short by an earlier one.
+    var patEnd = null, pauseT = null;
+    function pauseSoon(ms) {
+      clearTimeout(pauseT);
+      pauseT = setTimeout(function () { r.pause(); }, ms);
+    }
     function pat(e) {
       if (e) e.preventDefault();
       if (!vm) return;
@@ -421,10 +439,11 @@
       set('boolean', 'patted', true);
       if (still) {   // no walking: just his pat, then still again
         r.play();
-        clearTimeout(patEnd);
+        clearTimeout(patEnd); clearTimeout(pauseT);
         patEnd = setTimeout(function () {
+          patEnd = null;
           set('boolean', 'patted', false);
-          setTimeout(function () { r.pause(); }, 1200);
+          pauseSoon(1200);
         }, 1600);
         return;
       }
@@ -462,7 +481,8 @@
       try { localStorage.setItem('toto-wears', JSON.stringify(wearing)); }
       catch (err) {}
       // Standing still, he's drawn once more to show it.
-      if (still) { r.play(); setTimeout(function () { r.pause(); }, 600); }
+      // (mid-pat, the pat's own timer pauses him afterwards).
+      if (still) { r.play(); if (!patEnd) pauseSoon(600); }
     });
     cv.addEventListener('click', pat);
     cv.addEventListener('keydown', function (e) {
