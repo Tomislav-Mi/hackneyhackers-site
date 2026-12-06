@@ -8,6 +8,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>document.documentElement.className = 'js';</script>
 <style>
   :root {
     --paper: #FAFAF7; --ink: #17201F; --muted: #5C6663;
@@ -24,10 +25,39 @@
            align-items: baseline; }
   header nav a { font-size: 0.95rem; }
   .wordmark { font-weight: 700; letter-spacing: 0.02em; color: var(--teal); }
-  .hero { padding: 4.5rem 0 3.5rem; border-bottom: 1px solid var(--line); }
+  .hero { padding: 4.5rem 0 3.5rem; border-bottom: 1px solid var(--line);
+          position: relative; }
+  /* Toto walks on the hero's bottom line. With script there is room
+     above the line for him; without it the line stays where it was. His
+     track is the hero's width and clips him at its ends, so his canvas,
+     wider than he is for the dust he kicks up, never widens the page. */
+  .js .hero { padding-bottom: 6.4rem; }
+  .toto-track { position: absolute; left: 0; right: 0; bottom: 0;
+                overflow: hidden; display: none; pointer-events: none; }
+  .js .toto-track { display: block; }
+  #toto { display: block; opacity: 0; transition: opacity 0.4s;
+          pointer-events: auto; cursor: pointer; touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent; }
+  #toto.ready { opacity: 1; }
+  #toto:focus { outline: none; }
+  #toto:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px;
+                        border-radius: 10px; }
   h1 { font-size: 2.3rem; line-height: 1.2; margin: 0 0 0.9rem;
        letter-spacing: -0.01em; }
   .hero p { color: var(--muted); max-width: 34rem; margin: 0; }
+  .hero p + p { margin-top: 0.8rem; }
+  /* What visitors can give Toto to wear: shown once he's loaded. */
+  .dress { display: none; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+           margin-top: 1rem; font-size: 0.85rem; color: var(--muted); }
+  .dress.ready { display: flex; }
+  .dress button { font: inherit; font-weight: 600; color: var(--teal);
+                  background: none; border: 1px solid #C9D6D3;
+                  border-radius: 999px; padding: 0.2rem 0.8rem;
+                  cursor: pointer; touch-action: manipulation; }
+  .dress button[aria-pressed="true"] { background: #E7EEEC;
+                                       border-color: #E7EEEC; }
+  .dress button:focus-visible { outline: 2px solid var(--teal);
+                                outline-offset: 2px; }
   section { padding: 3rem 0; border-bottom: 1px solid var(--line); }
   h2 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.12em;
        color: var(--muted); font-weight: 600; margin: 0 0 1.6rem; }
@@ -51,6 +81,7 @@
            line-height: 1.6; }
   @media (max-width: 480px) {
     h1 { font-size: 1.8rem; }
+    .js .hero { padding-bottom: 5.8rem; }
     .product { flex-direction: column; }
   }
 </style>
@@ -64,27 +95,39 @@
     <h1>A small software studio in Hackney, London.</h1>
     <p>We build useful apps — software that respects the
     person holding the phone.</p>
+    <p>Hackney Hackers is two of us: Tomi, and Toto, a dachshund.</p>
+    <div class="dress" role="group" aria-label="Dress Toto">
+      <span>Give Toto</span>
+      <button type="button" data-slot="glasses" aria-pressed="false">sunglasses</button>
+      <button type="button" data-slot="hat" aria-pressed="false">a hat</button>
+      <button type="button" data-slot="body" aria-pressed="false">tiger stripes</button>
+    </div>
+    <div class="toto-track">
+      <canvas id="toto" width="227" height="227" aria-hidden="true"></canvas>
+    </div>
   </div>
 
   <section>
     <h2>What we make</h2>
     <div class="product">
       <div class="mark art" aria-hidden="true">
-        <img src="/assets/pauseandprose.png" alt="">
+        <img src="/assets/bigger-than-you.png" alt="">
       </div>
       <div>
-        <h3>Pause &amp; Prose</h3>
-        <p>An Android app for people who mean to read more than they do.
-        Choose the apps that pull at you, and each time one opens, Pause
-        &amp; Prose first offers one great line of writing — Austen,
-        Dickinson, Marcus Aurelius, Wilde — then steps out of the way.
-        Or work through a whole book a passage at a time. Every word is
-        built into the app, so a pause opens instantly and works with no
+        <h3>Bigger than You</h3>
+        <p>An Android game about the size of everything. Guess how big a
+        blue whale really is, how small a virus is, or how a country
+        compares with the map that makes it look bigger, then see the
+        truth side by side. Over 3,200 things, from a proton to the
+        universe, a daily stack of puzzles, seven games about countries,
+        and a narrated zoom through every scale. Make a character who
+        looks like you, walk your finds in a museum at true scale, and
+        with Pro, bring ToTo the dachshund along. It works with no
         signal at all.</p>
         <p><span class="status">On Google Play</span></p>
-        <p><a href="/prose/">More about Pause &amp; Prose</a> &middot;
-        <a href="https://play.google.com/store/apps/details?id=com.pauseandprose">Get it on Google Play</a> &middot;
-        <a href="/prose-privacy/">Privacy policy</a></p>
+        <p><a href="/bigger-than-you/">More about Bigger than You</a> &middot;
+        <a href="https://play.google.com/store/apps/details?id=app.biggerthanyou">Get it on Google Play</a> &middot;
+        <a href="/bigger-than-you-privacy/">Privacy policy</a></p>
       </div>
     </div>
 
@@ -107,24 +150,6 @@
         <a href="https://www.youtube.com/@unwindapp">YouTube</a> &middot;
         <a href="https://www.instagram.com/com.unwind.app/">Instagram</a> &middot;
         <a href="/unwind-privacy/">Privacy policy</a></p>
-      </div>
-    </div>
-
-    <div class="product" style="margin-top: 2.4rem">
-      <div class="mark art" aria-hidden="true">
-        <img src="/assets/bigger-than-you.png" alt="">
-      </div>
-      <div>
-        <h3>Bigger than You</h3>
-        <p>An Android game about the size of everything. Guess how big a
-        blue whale really is, how small a virus is, or how a country
-        compares with the map that makes it look bigger, then see the
-        truth side by side. Over 3,100 things, from a proton to the
-        universe, and it works with no signal at all.</p>
-        <p><span class="status">On Google Play</span></p>
-        <p><a href="/bigger-than-you/">More about Bigger than You</a> &middot;
-        <a href="https://play.google.com/store/apps/details?id=app.biggerthanyou">Get it on Google Play</a> &middot;
-        <a href="/bigger-than-you-privacy/">Privacy policy</a></p>
       </div>
     </div>
 
@@ -165,6 +190,26 @@
         <p><a href="/world-of-pomos/">Join the waitlist</a></p>
       </div>
     </div>
+
+    <div class="product" style="margin-top: 2.4rem">
+      <div class="mark art" aria-hidden="true">
+        <img src="/assets/pauseandprose.png" alt="">
+      </div>
+      <div>
+        <h3>Pause &amp; Prose</h3>
+        <p>An Android app for people who mean to read more than they do.
+        Choose the apps that pull at you, and each time one opens, Pause
+        &amp; Prose first offers one great line of writing — Austen,
+        Dickinson, Marcus Aurelius, Wilde — then steps out of the way.
+        Or work through a whole book a passage at a time. Every word is
+        built into the app, so a pause opens instantly and works with no
+        signal at all.</p>
+        <p><span class="status">On Google Play</span></p>
+        <p><a href="/prose/">More about Pause &amp; Prose</a> &middot;
+        <a href="https://play.google.com/store/apps/details?id=com.pauseandprose">Get it on Google Play</a> &middot;
+        <a href="/prose-privacy/">Privacy policy</a></p>
+      </div>
+    </div>
   </section>
 
   <section class="contact">
@@ -175,9 +220,292 @@
   <footer>
     Hackney Hackers Ltd is registered in England and Wales,
     company&nbsp;no.&nbsp;17350468.<br>
-    Registered office: 1F Manley Court, London&nbsp;N16&nbsp;0PB.
+    Registered office: 1F Manley Court, London&nbsp;N16&nbsp;0PB.<br>
+    Toto is the ToTo of <a href="/bigger-than-you/">Bigger than You</a>,
+    animated with <a href="https://rive.app">Rive</a>.
   </footer>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.48.0/rive.js"
+  integrity="sha384-Mncyq65cocMk/2G98tzEULBD50kVJasxQfZ2mc+PkN+ZjMkUULQ+bRfR0p8z1Yri"
+  crossorigin="anonymous"></script>
+<script>
+  // Toto, the real one, from the companion file of Bigger Than You
+  // (assets/home/toto.riv), doing what he does in the app. He walks the
+  // hero's bottom line and turns at its ends, now and then marking the end
+  // first. When he stops along the way he may bark at nothing or beg, and
+  // left a while without a pat he lies down for a nap. A pat (click, tap,
+  // Enter or Space) stops him for his own pat, hearts rising over his head,
+  // then sends him off quicker: a stroll, a trot, a run, and at the fourth
+  // he flies, a rainbow behind him, and celebrates when he comes down. Run
+  // into an end and he bonks it and sees stars; a mouse swooping over him
+  // makes him jump. Left alone he slows again. Anyone who has asked their
+  // device for less motion gets him standing still, and a pat still gets
+  // its hearts. Visitors can give him sunglasses, a hat and tiger stripes from
+  // his wardrobe in the app; this browser remembers what he's wearing.
+  (function () {
+    var hero = document.querySelector('.hero');
+    var track = document.querySelector('.toto-track');
+    var cv = document.getElementById('toto');
+    // No Toto to be had (the runtime or his file didn't load): the hero
+    // goes back to how it is without script, with no gap and no button.
+    function without() { document.documentElement.classList.remove('js'); }
+    if (!hero || !track || !cv) return;
+    if (!window.rive) { without(); return; }
+    var still = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // The file's artboard is SIZE square with him in the middle, drawn
+    // facing right. The track shows rows MINY to MAXY of it: room for his
+    // hearts above, his paws at GROUND, and below that only the line.
+    var SIZE = 1080, MINY = 30, MAXY = 692, GROUND = 677;
+    // Tail to snout, standing: what has to stay on the line.
+    var TAIL = 242, SNOUT = 792;
+    // His walks, as the file's step count picks them (a stroll at nothing,
+    // a trot from 10,000, a run from 20,000, flying from 30,000), and how
+    // fast each one's planted paws push back, in artboard units a second,
+    // so moving him along at that speed keeps his paws from sliding.
+    var GAITS = [{ steps: 0, speed: 160 }, { steps: 10000, speed: 400 },
+                 { steps: 20000, speed: 800 }, { steps: 30000, speed: 1150 }];
+    var RUN = 2, FLY = 3;
+    // What he does standing, by the file's flag for it, and for how long:
+    // the app's own durations.
+    var ACTS = { bark: ['barking', 2200], beg: ['begging', 2670],
+                 mark: ['marking', 3500], scared: ['scared', 2330],
+                 bonk: ['bonked', 2200], cheer: ['celebrating', 2400],
+                 nap: ['napping', 0] };
+
+    var vm = null, scale = 0.15, maxX = 0;
+    var x = 0, dir = 1, level = 0, lastPat = 0, speed = 0;
+    var mode = 'walk', until = 0, turnAfter = false, nextRest = 0;
+    var doing = null, lastNap = 0, lastScare = 0;
+    // One thing from each of his wardrobe's slots, by the file's names.
+    var WEAR = { glasses: 'diva', hat: 'propeller', body: 'tiger' };
+    var dress = document.querySelector('.dress');
+    var wearing = {};
+    try { wearing = JSON.parse(localStorage.getItem('toto-wears')) || {}; }
+    catch (e) { wearing = {}; }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function set(kind, name, v) {
+      if (!vm) return;
+      var p = vm[kind](name);
+      if (p && p.value !== v) p.value = v;
+    }
+
+    var r = new rive.Rive({
+      src: '/assets/home/toto.riv',
+      canvas: cv,
+      stateMachines: 'State Machine',
+      autoplay: false,
+      autoBind: true,
+      layout: new rive.Layout({ fit: rive.Fit.Contain }),
+      onLoadError: without,
+      onLoad: function () {
+        vm = r.viewModelInstance;
+        if (!vm) { without(); return; }
+        fit();
+        set('boolean', 'walking', !still);
+        Object.keys(WEAR).forEach(function (slot) { wear(slot, !!wearing[slot]); });
+        cv.removeAttribute('aria-hidden');
+        cv.setAttribute('role', 'button');
+        cv.tabIndex = 0;
+        cv.setAttribute('aria-label', 'Toto the dachshund, walking along the line. Press to give him a pat.');
+        cv.classList.add('ready');
+        if (dress) dress.classList.add('ready');
+        // Standing still, he's drawn for a moment to settle into his stance.
+        if (still) { r.play(); pauseSoon(1200); }
+        else start();
+      }
+    });
+
+    // His size and where the line is: the canvas holds the whole artboard,
+    // and the track, cut to the rows shown, sits with his paws on the line.
+    function fit() {
+      scale = hero.clientWidth < 420 ? 0.13 : 0.15;
+      cv.style.width = cv.style.height = Math.round(SIZE * scale) + 'px';
+      cv.style.marginTop = -(MINY * scale).toFixed(1) + 'px';
+      track.style.height = ((MAXY - MINY) * scale).toFixed(1) + 'px';
+      track.style.bottom = -((MAXY - GROUND) * scale).toFixed(1) + 'px';
+      r.resizeDrawingSurfaceToCanvas();
+      maxX = Math.max(0, hero.clientWidth - (SNOUT - TAIL) * scale);
+      x = Math.min(Math.max(x, 0), maxX);
+      place();
+    }
+    // x is where his tail end is along the line; facing left, the canvas
+    // is mirrored, so his tail is at the other side of it.
+    function place() {
+      var tail = (dir > 0 ? TAIL : SIZE - SNOUT) * scale;
+      cv.style.transform = 'translateX(' + (x - tail).toFixed(1) + 'px)' +
+        (dir < 0 ? ' scaleX(-1)' : '');
+    }
+
+    var last = 0, running = false, onScreen = true;
+    function step(now) {
+      if (!running) return;
+      var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      // Left alone, he slows one walk every few seconds; brought down from
+      // flying, he celebrates first.
+      if (level > 0 && mode === 'walk' && now - lastPat > 4500) {
+        lastPat = now;
+        if (level === FLY) { level = RUN; act(now, 'cheer', false); }
+        else { level--; gait(); }
+      }
+      var want = mode === 'walk' ? GAITS[level].speed * scale : 0;
+      speed += (want - speed) * (1 - Math.exp(-dt * 10));
+
+      if (mode === 'walk') {
+        x += dir * speed * dt;
+        if ((dir > 0 && x >= maxX) || (dir < 0 && x <= 0)) {
+          x = Math.min(Math.max(x, 0), maxX);
+          atEnd(now);
+        } else if (now > nextRest && level === 0) {
+          stopAlong(now);
+        }
+      } else if (now >= until) {
+        if (mode === 'pat') set('boolean', 'patted', false);
+        else if (doing) { set('boolean', ACTS[doing][0], false); doing = null; }
+        if (turnAfter) dir = -dir;
+        walk(now);
+      }
+      place();
+      requestAnimationFrame(step);
+    }
+    function gait() { set('number', 'steps', GAITS[level].steps); }
+    function halt() {
+      // Stood still after a run, the trot's stance: the run's dust mustn't
+      // go on rising round a dog who's stopped.
+      if (level >= RUN) set('number', 'steps', GAITS[1].steps);
+      set('boolean', 'walking', false);
+    }
+    function rest(now, ms, turn) {
+      mode = 'rest'; until = now + ms; turnAfter = turn; halt();
+    }
+    // One of his things, its flag held for its time.
+    function act(now, what, turn, ms) {
+      if (doing) set('boolean', ACTS[doing][0], false);
+      mode = 'act'; doing = what; turnAfter = turn;
+      until = now + (ms || ACTS[what][1]);
+      halt();
+      set('boolean', ACTS[what][0], true);
+    }
+    // At an end of the line: running into it, he bonks it and slows to a
+    // stroll; otherwise he sometimes marks it before turning round.
+    function atEnd(now) {
+      if (level >= RUN) { level = 0; act(now, 'bonk', true); }
+      else if (Math.random() < 0.3) act(now, 'mark', true);
+      else rest(now, 900, true);
+    }
+    // Stopping along the way: a nap if no one has patted him for a while,
+    // else a bark, a beg, or just a stand and a look round.
+    function stopAlong(now) {
+      var turn = Math.random() < 0.35, k = Math.random();
+      if (now - lastPat > 30000 && now - lastNap > 60000) {
+        lastNap = now; act(now, 'nap', false, rand(15000, 25000));
+      } else if (k < 0.2) act(now, 'bark', turn);
+      else if (k < 0.4) act(now, 'beg', turn);
+      else rest(now, rand(1200, 2200), turn);
+    }
+    function walk(now) {
+      mode = 'walk'; nextRest = now + rand(9000, 16000);
+      // Turned to face a wall he's standing against: round he goes.
+      if ((dir > 0 && x >= maxX - 1) || (dir < 0 && x <= 1)) dir = -dir;
+      gait();
+      set('boolean', 'walking', true);
+    }
+    function start() {
+      if (running || still || !vm || !onScreen || document.hidden) return;
+      running = true; last = 0;
+      r.play();
+      requestAnimationFrame(step);
+    }
+    function stop() {
+      running = false;
+      if (vm) r.pause();
+    }
+
+    // Reduced motion: he plays only while something shows, then pauses.
+    // One timer, so a later pat or outfit isn't cut short by an earlier one.
+    var patEnd = null, pauseT = null;
+    function pauseSoon(ms) {
+      clearTimeout(pauseT);
+      pauseT = setTimeout(function () { r.pause(); }, ms);
+    }
+    function pat(e) {
+      if (e) e.preventDefault();
+      if (!vm) return;
+      var now = performance.now();
+      if (doing) { set('boolean', ACTS[doing][0], false); doing = null; }
+      set('boolean', 'patted', true);
+      if (still) {   // no walking: just his pat, then still again
+        r.play();
+        clearTimeout(patEnd); clearTimeout(pauseT);
+        patEnd = setTimeout(function () {
+          patEnd = null;
+          set('boolean', 'patted', false);
+          pauseSoon(1200);
+        }, 1600);
+        return;
+      }
+      lastPat = now;
+      level = Math.min(FLY, level + 1);
+      mode = 'pat'; until = now + 1500; turnAfter = false;
+      halt();
+    }
+    // A mouse swooping fast over him, while he's walking or standing about,
+    // makes him jump, not more than once in a while.
+    var px = 0, pt = 0;
+    hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || still || !vm) return;
+      var now = performance.now(), fast = pt && now - pt < 80 &&
+        Math.abs(e.clientX - px) / (now - pt) > 2.5;
+      px = e.clientX; pt = now;
+      if (!fast || now - lastScare < 15000) return;
+      if (mode !== 'walk' && mode !== 'rest') return;
+      var b = cv.getBoundingClientRect(), mid = b.left + b.width / 2;
+      if (Math.abs(e.clientX - mid) > 70 || e.clientY < b.top || e.clientY > b.bottom) return;
+      lastScare = now;
+      act(now, 'scared', false);
+    });
+    function wear(slot, on) {
+      set('enum', slot, on ? WEAR[slot] : 'none');
+      var b = dress && dress.querySelector('[data-slot="' + slot + '"]');
+      if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (dress) dress.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !vm) return;
+      var slot = b.getAttribute('data-slot');
+      wearing[slot] = !wearing[slot];
+      wear(slot, wearing[slot]);
+      try { localStorage.setItem('toto-wears', JSON.stringify(wearing)); }
+      catch (err) {}
+      // Standing still, he's drawn once more to show it.
+      // (mid-pat, the pat's own timer pauses him afterwards).
+      if (still) { r.play(); if (!patEnd) pauseSoon(600); }
+    });
+    cv.addEventListener('click', pat);
+    cv.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') pat(e);
+    });
+
+    fit();
+    x = still ? maxX / 2 : maxX * 0.12;
+    place();
+    nextRest = performance.now() + rand(9000, 16000);
+    lastPat = performance.now();
+
+    window.addEventListener('resize', fit);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        onScreen = es[0].isIntersecting;
+        if (onScreen) start(); else stop();
+      }).observe(hero);
+    }
+  })();
+</script>
 </body>
 </html>
