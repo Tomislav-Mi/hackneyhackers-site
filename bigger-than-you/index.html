@@ -117,7 +117,6 @@
       <p>Free. No ads. Works offline.</p>
       <div class="cta">
         <a class="cta-go" href="https://play.google.com/store/apps/details?id=app.biggerthanyou">Get it on Google Play</a>
-        <p class="cta-note" id="not-on-iphone" hidden>Not on iPhone or iPad yet.</p>
       </div>
     </div>
     <div class="hero-shot">
@@ -263,16 +262,5 @@
     Registered office: 1F Manley Court, London&nbsp;N16&nbsp;0PB.
   </footer>
 </main>
-<script>
-  // A friend's iPhone or iPad lands here from /bigger-than-you/get/ until the
-  // game is on the App Store: say so under the button. iPadOS asks for pages
-  // as a Mac would, so a touch screen gives it away.
-  (function () {
-    var ua = navigator.userAgent;
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
-      document.getElementById("not-on-iphone").hidden = false;
-    }
-  })();
-</script>
 </body>
 </html>
